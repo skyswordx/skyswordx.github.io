@@ -15,12 +15,12 @@ const config: QuartzConfig = {
     ignorePatterns: ["private", "templates", ".obsidian", "**/README.md", "**/AGENTS.md"],
     defaultDateType: "modified",
     theme: {
-      fontOrigin: "googleFonts",
+      fontOrigin: "local",
       cdnCaching: true,
       typography: {
-        title: { name: "Noto Sans SC", weights: [500, 700] },
-        header: { name: "Noto Sans SC", weights: [400, 500, 600, 700] },
-        body: { name: "Noto Sans SC", weights: [400, 500, 600, 700], includeItalic: false },
+        title: "Segoe UI",
+        header: "Segoe UI",
+        body: "Segoe UI",
         code: "JetBrains Mono",
       },
       colors: {
@@ -91,7 +91,6 @@ const config: QuartzConfig = {
       Discovery(),
       Plugin.Favicon(),
       Plugin.NotFoundPage(),
-      Plugin.CustomOgImages(),
     ],
   },
 }
