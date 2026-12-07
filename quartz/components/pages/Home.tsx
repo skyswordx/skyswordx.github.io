@@ -1,4 +1,5 @@
 import {
+  ButterflyFlinkView,
   ButterflyHomeView,
   butterflyCss,
   butterflyScript,
@@ -19,6 +20,15 @@ export default (() => {
   const Darkmode = DarkmodeConstructor()
 
   const Home: QuartzComponent = (props) => {
+    const linksSlug = butterflyConfig.linksSlug ?? "link"
+    if (props.fileData.slug === linksSlug) {
+      return (
+        <article class="popover-hint">
+          <ButterflyFlinkView groups={butterflyConfig.links ?? []} />
+          <Content {...props} />
+        </article>
+      )
+    }
     if (props.fileData.slug !== "index") return <Content {...props} />
 
     const blogPrefix = butterflyConfig.feed?.blogPrefix ?? "blog/"
