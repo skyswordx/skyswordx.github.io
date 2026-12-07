@@ -1,19 +1,21 @@
 @use "./base.scss";
 @use "./variables.scss" as *;
 
-// Match GitHub Primer's system sans-serif stack; outrank Quartz's generated :root defaults.
+// Cross-platform Segoe UI equivalent (Open Sans) paired with HarmonyOS Sans.
 html:root {
   --bodyFont:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, "PingFang SC",
-    "Microsoft YaHei", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --headerFont: var(--bodyFont);
-  --titleFont: var(--bodyFont);
+    "Open Sans", "HarmonyOS_Regular", "PingFang SC", "Microsoft YaHei", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+  --headerFont:
+    "Open Sans", "HarmonyOS_Medium", "PingFang SC", "Microsoft YaHei", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+  --titleFont: var(--headerFont);
 }
 
 body {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 400;
-  line-height: 1.65;
+  line-height: 2;
 }
 
 button,
@@ -26,14 +28,14 @@ textarea {
 
 .page .article-title {
   font-size: 32px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .page article {
   p {
     margin: 0 0 16px;
-    line-height: 1.7;
+    line-height: 2;
   }
 
   h1,
@@ -42,8 +44,8 @@ textarea {
   h4,
   h5,
   h6 {
-    font-weight: 600;
-    line-height: 1.35;
+    font-weight: 700;
+    line-height: 1.45;
   }
 
   pre,

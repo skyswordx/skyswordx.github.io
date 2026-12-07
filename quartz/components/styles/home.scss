@@ -84,7 +84,7 @@ body[data-slug="index"] {
   .home-nav .home-brand {
     font-family: var(--titleFont);
     font-size: 18px;
-    font-weight: 600;
+    font-weight: 700;
   }
   .home-nav-links {
     display: flex;
@@ -133,7 +133,7 @@ body[data-slug="index"] {
   .home-cover-copy h1 {
     font-family: var(--titleFont);
     font-size: 40px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: normal;
     color: white;
     margin: 0 0 20px;
@@ -189,7 +189,7 @@ body[data-slug="index"] {
   }
   .home-section-heading h2 {
     margin: 0;
-    font: 600 24px/1.4 var(--headerFont);
+    font: 700 24px/1.4 var(--headerFont);
   }
   .home-section-heading > a {
     font-size: 13px;
@@ -225,7 +225,7 @@ body[data-slug="index"] {
   }
   .home-post h3 {
     margin: 12px 0;
-    font: 600 22px/1.4 var(--headerFont);
+    font: 700 22px/1.4 var(--headerFont);
   }
   .home-post h3 a {
     color: var(--dark);
@@ -237,8 +237,8 @@ body[data-slug="index"] {
   }
   .home-post p {
     margin: 0;
-    font-size: 15px;
-    line-height: 1.7;
+    font-size: 14px;
+    line-height: 2;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -255,13 +255,13 @@ body[data-slug="index"] {
     object-fit: cover;
   }
   .home-profile h2 {
-    font: 600 22px/1.4 var(--headerFont);
+    font: 700 22px/1.4 var(--headerFont);
     margin: 20px 0 12px;
   }
   .home-profile p {
     white-space: pre-line;
-    font-size: 15px;
-    line-height: 1.7;
+    font-size: 14px;
+    line-height: 2;
     margin-bottom: 24px;
   }
   .home-profile > a {

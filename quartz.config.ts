@@ -18,9 +18,9 @@ const config: QuartzConfig = {
       fontOrigin: "local",
       cdnCaching: true,
       typography: {
-        title: "Segoe UI",
-        header: "Segoe UI",
-        body: "Segoe UI",
+        title: "Open Sans",
+        header: "Open Sans",
+        body: "Open Sans",
         code: "JetBrains Mono",
       },
       colors: {

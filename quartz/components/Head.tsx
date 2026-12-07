@@ -81,9 +81,19 @@ export default (() => {
         {fileData.slug === "index" && (
           <link rel="preload" as="image" href="/static/interstellar-hero.webp" />
         )}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Open+Sans:wght@400;600;700&display=swap"
+        />
+        <link
+          rel="stylesheet"
+          href="https://s1.hdslb.com/bfs/static/jinkela/long/font/regular.css"
+        />
+        <link
+          rel="stylesheet"
+          href="https://s1.hdslb.com/bfs/static/jinkela/long/font/medium.css"
         />
         {cfg.theme.cdnCaching && cfg.theme.fontOrigin === "googleFonts" && (
           <>
