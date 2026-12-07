@@ -2,6 +2,7 @@ import type { ButterflyThemeConfig } from "quartz-theme-butterfly"
 import { siteMetadata } from "./quartz/siteMetadata"
 
 export const butterflyConfig: ButterflyThemeConfig = {
+  cardShadow: "subtle",
   nav: {
     displayTitle: true,
     fixed: false,
