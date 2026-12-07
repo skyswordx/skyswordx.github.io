@@ -45,13 +45,26 @@ export const butterflyConfig: ButterflyThemeConfig = {
     name: "circLΣMoon",
     avatar: "/img/avatar/avatarX.jpg",
     description: siteMetadata.description,
-    ctaLabel: "走进我的博客 ↗",
-    ctaHref: "/blog/",
-    links: [
-      { label: "GitHub", href: siteMetadata.github },
-      { label: "友链", href: "/link" },
-      { label: "RSS", href: "/index.xml" },
-      { label: "Email", href: "mailto:1140527828@qq.com" },
+    button: {
+      label: "Follow Me",
+      href: siteMetadata.github,
+      icon: "github",
+      external: true,
+    },
+    socials: [
+      { label: "GitHub", href: siteMetadata.github, icon: "github", external: true },
+      { label: "友链", href: "/link", icon: "link" },
+      { label: "RSS", href: "/index.xml", icon: "rss" },
+      { label: "Email", href: "mailto:1140527828@qq.com", icon: "mail" },
+    ],
+  },
+  aside: {
+    showTags: true,
+    tagsTitle: "标签",
+    seriesTitle: "系列文章",
+    series: [
+      { title: "博客文章目录", href: "/blog/", date: "持续更新" },
+      { title: "友情链接", href: "/link", date: "Friends" },
     ],
   },
   linksSlug: "link",

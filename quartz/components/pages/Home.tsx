@@ -4,6 +4,7 @@ import {
   butterflyCss,
   butterflyScript,
   type ButterflyPostSummary,
+  type ButterflyTagSummary,
 } from "quartz-theme-butterfly"
 import { butterflyConfig } from "../../../butterfly.config"
 import { QuartzComponent, QuartzComponentConstructor } from "../types"
@@ -34,28 +35,51 @@ export default (() => {
     const blogPrefix = butterflyConfig.feed?.blogPrefix ?? "blog/"
     const maxPosts = butterflyConfig.feed?.maxPosts ?? 8
 
-    const posts: ButterflyPostSummary[] = props.allFiles
+    const allBlogPages = props.allFiles
       .filter((page) => page.slug?.startsWith(blogPrefix) && !page.slug.endsWith("/index"))
       .sort((a, b) => (b.dates?.created?.getTime() ?? 0) - (a.dates?.created?.getTime() ?? 0))
-      .slice(0, maxPosts)
-      .map((page) => ({
-        title: page.frontmatter?.title ?? "无题",
-        href: resolveRelative(props.fileData.slug!, page.slug!),
-        description: page.description?.replace(/\s+/g, " ").slice(0, 150),
-        createdLabel: page.dates?.created ? (
-          <Date date={page.dates.created} locale={props.cfg.locale} />
-        ) : undefined,
-        modifiedLabel: page.dates?.modified ? (
-          <Date date={page.dates.modified} locale={props.cfg.locale} />
-        ) : undefined,
-        tag: page.frontmatter?.tags?.[0],
+
+    const posts: ButterflyPostSummary[] = allBlogPages.slice(0, maxPosts).map((page) => ({
+      title: page.frontmatter?.title ?? "无题",
+      href: resolveRelative(props.fileData.slug!, page.slug!),
+      description: page.description?.replace(/\s+/g, " ").slice(0, 150),
+      createdLabel: page.dates?.created ? (
+        <Date date={page.dates.created} locale={props.cfg.locale} />
+      ) : undefined,
+      modifiedLabel: page.dates?.modified ? (
+        <Date date={page.dates.modified} locale={props.cfg.locale} />
+      ) : undefined,
+      tag: page.frontmatter?.tags?.[0],
+    }))
+
+    const tagCounts = new Map<string, number>()
+    for (const page of props.allFiles) {
+      for (const tag of page.frontmatter?.tags ?? []) {
+        tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1)
+      }
+    }
+    const tags: ButterflyTagSummary[] = [...tagCounts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([name, count]) => ({
+        name,
+        count,
+        href: `/tags/${encodeURIComponent(name)}`,
       }))
+
+    const linkCount =
+      butterflyConfig.links?.reduce((sum, group) => sum + group.link_list.length, 0) ?? 0
 
     return (
       <ButterflyHomeView
         siteTitle={props.cfg.pageTitle}
         config={butterflyConfig}
         posts={posts}
+        stats={{
+          posts: allBlogPages.length,
+          tags: tags.length,
+          links: linkCount,
+        }}
+        tags={tags}
         searchSlot={<Search {...props} />}
         darkmodeSlot={<Darkmode {...props} />}
       />
