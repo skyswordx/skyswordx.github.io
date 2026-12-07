@@ -63,13 +63,13 @@ export const butterflyConfig: ButterflyThemeConfig = {
         {
           name: "LIke's blog",
           link: "https://humble-learner006.github.io/",
-          avatar: "https://humble-learner006.github.io/img/like.png",
+          avatar: "/static/flink/friend_404.gif",
           descr: "非常好哥们的博客",
         },
         {
           name: "The Second State 第二态 zhangzw0170's blog",
           link: "https://zhangzw0170.github.io",
-          avatar: "https://zhangzw0170.github.io/assets/image/first_avatar.jpg",
+          avatar: "/static/flink/zhangzw0170.png",
           descr: "zhangzw0170，一个致力于安全通信事业的年轻人",
         },
         {
@@ -100,7 +100,7 @@ export const butterflyConfig: ButterflyThemeConfig = {
         {
           name: "Hello-算法",
           link: "https://www.hello-algo.com/",
-          avatar: "https://www.hello-algo.com/assets/images/logo.svg",
+          avatar: "/static/flink/hello-algo.png",
           descr: "不错的算法入门学习网站",
         },
       ],
