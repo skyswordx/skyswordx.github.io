@@ -29,8 +29,8 @@ export const butterflyConfig: ButterflyThemeConfig = {
     ],
   },
   hero: {
-    wallpaper: "/static/interstellar-hero.webp",
-    wallpaperAlt: "星际穿越风格的黑洞与地平线上的房屋",
+    wallpaper: ["/static/interstellar-hero.webp", "/img/setup/zhuJiang.jpg", "/img/setup/top1.jpg"],
+    wallpaperAlt: "circLΣMoon 首屏幕布壁纸",
     title: "circLΣMoon's blog",
     subtitles: ["knowledge isn't free. You have to pay attention"],
     mask: true,
