@@ -29,7 +29,12 @@ export const butterflyConfig: ButterflyThemeConfig = {
     ],
   },
   hero: {
-    wallpaper: ["/static/interstellar-hero.webp", "/img/setup/zhuJiang.jpg", "/img/setup/top1.jpg"],
+    wallpaper: [
+      "/static/interstellar-hero.webp",
+      "/img/setup/zhuJiang.jpg",
+      "/img/setup/top1.jpg",
+      "/img/setup/hiroshige-moon.webp",
+    ],
     wallpaperAlt: "circLΣMoon 首屏幕布壁纸",
     title: "circLΣMoon's blog",
     subtitles: ["knowledge isn't free. You have to pay attention"],
