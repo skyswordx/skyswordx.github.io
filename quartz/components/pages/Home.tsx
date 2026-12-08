@@ -3,6 +3,7 @@ import {
   ButterflyHomeView,
   butterflyCss,
   butterflyScript,
+  createButterflyBeforeDOMLoaded,
   type ButterflyPostSummary,
   type ButterflyTagSummary,
 } from "quartz-theme-butterfly"
@@ -88,6 +89,9 @@ export default (() => {
 
   Home.css = [butterflyCss, Search.css, Darkmode.css].join("\n")
   Home.afterDOMLoaded = concatenateResources(Search.afterDOMLoaded, butterflyScript)
-  Home.beforeDOMLoaded = Darkmode.beforeDOMLoaded
+  Home.beforeDOMLoaded = concatenateResources(
+    Darkmode.beforeDOMLoaded,
+    createButterflyBeforeDOMLoaded(butterflyConfig.hero.wallpaper),
+  )
   return Home
 }) satisfies QuartzComponentConstructor
