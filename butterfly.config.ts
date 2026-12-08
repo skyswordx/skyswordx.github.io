@@ -7,23 +7,25 @@ export const butterflyConfig: ButterflyThemeConfig = {
     displayTitle: true,
     fixed: false,
     menu: [
-      { label: "首页", href: "/", icon: "home" },
+      { label: "主页", href: "/", icon: "home" },
       {
         label: "文章",
         icon: "book",
         children: [
-          { label: "最新记录", href: "#latest", icon: "compass" },
-          { label: "全部博客", href: "/blog/", icon: "archive" },
+          { label: "归档", href: "/blog/", icon: "archive" },
           { label: "标签", href: "/tags/", icon: "tag" },
+          { label: "分类", href: "/blog/", icon: "folder" },
         ],
       },
       { label: "友链", href: "/link", icon: "link" },
+      { label: "致谢", href: "/thanks", icon: "heart" },
       {
-        label: "GitHub",
-        href: siteMetadata.github,
-        icon: "github",
+        label: "开往",
+        href: "https://www.travellings.cn/go.html",
+        icon: "train",
         external: true,
       },
+      { label: "关于", href: "/about", icon: "info" },
     ],
   },
   hero: {
