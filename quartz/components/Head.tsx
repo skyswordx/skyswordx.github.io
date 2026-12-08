@@ -80,7 +80,7 @@ export default (() => {
         <meta charSet="utf-8" />
         <meta name="quartz-build" content={ctx.buildId} />
         {fileData.slug === "index" && (
-          <link rel="preload" as="image" href="/static/interstellar-hero.webp" />
+          <link rel="preload" as="image" href="/img/setup/hiroshige-moon.webp" />
         )}
         {butterflyWebfontLinks.map((link) => (
           <link {...link} />
