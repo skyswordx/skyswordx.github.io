@@ -31,7 +31,7 @@ export const butterflyConfig: ButterflyThemeConfig = {
   hero: {
     wallpaper: "/static/interstellar-hero.webp",
     wallpaperAlt: "星际穿越风格的黑洞与地平线上的房屋",
-    title: "circLΣMoon",
+    title: "circLΣMoon's blog",
     subtitles: ["knowledge isn't free. You have to pay attention"],
     mask: true,
     scrollTargetId: "latest",

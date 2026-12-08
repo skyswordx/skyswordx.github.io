@@ -5,7 +5,7 @@ import { Discovery } from "./quartz/plugins/emitters/discovery"
 
 const config: QuartzConfig = {
   configuration: {
-    pageTitle: "circLΣMoon",
+    pageTitle: "circLΣMoon's blog",
     pageTitleSuffix: "",
     enableSPA: true,
     enablePopovers: true,
