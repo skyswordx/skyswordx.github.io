@@ -1,5 +1,5 @@
 {
-  "name": "eediy_publish_site",
+  "name": "skyswordx.github.io",
   "description": "Public articles, Quartz theme and publishing workflow for circLΣMoon",
   "private": true,
   "version": "0.2.0",
@@ -8,7 +8,7 @@
   "homepage": "https://www.circlemoon.top",
   "repository": {
     "type": "git",
-    "url": "https://github.com/skyswordx/eediy_publish_site.git"
+    "url": "https://github.com/skyswordx/skyswordx.github.io.git"
   },
   "scripts": {
     "quartz": "./quartz/bootstrap-cli.mjs",
