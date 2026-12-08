@@ -3,3 +3,7 @@ public/
 .quartz-cache/
 *.log
 tsconfig.tsbuildinfo
+
+# Local mdflow config & manifest (do not commit private paths)
+mdflow.config.yaml
+.mdflow-state.json
