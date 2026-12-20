@@ -95,6 +95,12 @@ export const butterflyConfig: ButterflyThemeConfig = {
             "https://i2.hdslb.com/bfs/face/61279ce2c0393f1e78c158a11bad1b53bd6dd07a.jpg@128w_128h_1c_1s.webp",
           descr: "人生导师 在最好的年纪，遇见他真是太好了",
         },
+        {
+          name: "Hemios",
+          link: "https://triwalt.github.io/",
+          avatar: "/static/flink/triwalt.svg",
+          descr: "电路、代码，和一些慢下来的念头。",
+        },
       ],
     },
     {
