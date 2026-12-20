@@ -23,6 +23,8 @@ import Breadcrumbs from "./Breadcrumbs"
 import Comments from "./Comments"
 import Flex from "./Flex"
 import ConditionalRender from "./ConditionalRender"
+import ButterflyPageNav from "./ButterflyPageNav"
+import { ButterflyProfileCard, ButterflyStickyGroup, ButterflyTagsCard } from "./ButterflyAside"
 
 export {
   ArticleTitle,
@@ -50,4 +52,8 @@ export {
   Comments,
   Flex,
   ConditionalRender,
+  ButterflyPageNav,
+  ButterflyProfileCard,
+  ButterflyStickyGroup,
+  ButterflyTagsCard,
 }

@@ -3,7 +3,12 @@ import * as Component from "./quartz/components"
 
 export const sharedPageComponents: SharedLayout = {
   head: Component.Head(),
-  header: [],
+  header: [
+    Component.ConditionalRender({
+      component: Component.ButterflyPageNav(),
+      condition: (page) => page.fileData.slug !== "index",
+    }),
+  ],
   afterBody: [],
   footer: Component.Footer({
     links: {
@@ -23,38 +28,17 @@ export const defaultContentPageLayout: PageLayout = {
     Component.ContentMeta(),
     Component.TagList(),
   ],
-  left: [
-    Component.PageTitle(),
-    Component.MobileOnly(Component.Spacer()),
-    Component.Flex({
+  left: [],
+  right: [
+    Component.ButterflyProfileCard(),
+    Component.ButterflyStickyGroup({
       components: [
-        {
-          Component: Component.Search(),
-          grow: true,
-        },
-        { Component: Component.Darkmode() },
-        { Component: Component.ReaderMode() },
+        Component.Graph(),
+        Component.DesktopOnly(Component.TableOfContents()),
+        Component.Backlinks(),
+        Component.ButterflyTagsCard(),
       ],
     }),
-    Component.Explorer({
-      filterFn: (node) => {
-        if (node.slugSegment === "tags") return false
-        const hiddenPrefixes = [
-          "blog/legacy/college-lessons",
-          "blog/legacy/data-algo",
-          "blog/legacy/draft",
-          "blog/legacy/robotics",
-        ]
-        return !hiddenPrefixes.some(
-          (prefix) => node.slug === `${prefix}/index` || node.slug.startsWith(`${prefix}/`),
-        )
-      },
-    }),
-  ],
-  right: [
-    Component.Graph(),
-    Component.DesktopOnly(Component.TableOfContents()),
-    Component.Backlinks(),
   ],
 }
 
@@ -69,32 +53,11 @@ for (const region of ["beforeBody", "left", "right"] as const) {
 
 export const defaultListPageLayout: PageLayout = {
   beforeBody: [Component.Breadcrumbs(), Component.ArticleTitle(), Component.ContentMeta()],
-  left: [
-    Component.PageTitle(),
-    Component.MobileOnly(Component.Spacer()),
-    Component.Flex({
-      components: [
-        {
-          Component: Component.Search(),
-          grow: true,
-        },
-        { Component: Component.Darkmode() },
-      ],
-    }),
-    Component.Explorer({
-      filterFn: (node) => {
-        if (node.slugSegment === "tags") return false
-        const hiddenPrefixes = [
-          "blog/legacy/college-lessons",
-          "blog/legacy/data-algo",
-          "blog/legacy/draft",
-          "blog/legacy/robotics",
-        ]
-        return !hiddenPrefixes.some(
-          (prefix) => node.slug === `${prefix}/index` || node.slug.startsWith(`${prefix}/`),
-        )
-      },
+  left: [],
+  right: [
+    Component.ButterflyProfileCard(),
+    Component.ButterflyStickyGroup({
+      components: [Component.ButterflyTagsCard()],
     }),
   ],
-  right: [],
 }
