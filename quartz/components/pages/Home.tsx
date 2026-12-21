@@ -15,6 +15,7 @@ import DarkmodeConstructor from "../Darkmode"
 import { Date } from "../Date"
 import { resolveRelative } from "../../util/path"
 import { concatenateResources } from "../../util/resources"
+import { ButterflyWriteView, butterflyWriteScript } from "../ButterflyWriteView"
 
 export default (() => {
   const Content = ContentConstructor()
@@ -23,6 +24,13 @@ export default (() => {
 
   const Home: QuartzComponent = (props) => {
     const linksSlug = butterflyConfig.linksSlug ?? "link"
+    if (props.fileData.slug === "write") {
+      return (
+        <article class="popover-hint">
+          <ButterflyWriteView />
+        </article>
+      )
+    }
     if (props.fileData.slug === linksSlug) {
       return (
         <article class="popover-hint">
@@ -88,7 +96,11 @@ export default (() => {
   }
 
   Home.css = [butterflyCss, Search.css, Darkmode.css].join("\n")
-  Home.afterDOMLoaded = concatenateResources(Search.afterDOMLoaded, butterflyScript)
+  Home.afterDOMLoaded = concatenateResources(
+    Search.afterDOMLoaded,
+    butterflyScript,
+    butterflyWriteScript,
+  )
   Home.beforeDOMLoaded = concatenateResources(
     Darkmode.beforeDOMLoaded,
     createButterflyBeforeDOMLoaded(butterflyConfig.hero.wallpaper),

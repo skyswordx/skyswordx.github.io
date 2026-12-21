@@ -1,0 +1,5 @@
+{
+  "name": "circlemoon-write-gateway",
+  "private": true,
+  "type": "module"
+}
