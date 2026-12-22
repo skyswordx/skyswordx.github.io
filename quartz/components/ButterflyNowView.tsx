@@ -132,6 +132,19 @@ document.addEventListener("nav", () => {
       return;
     }
 
+    feed.querySelectorAll(".giscus").forEach((el) => {
+      el.classList.remove("giscus");
+      el.classList.add("bf-giscus-ready");
+    });
+
+    const loading = document.createElement("div");
+    loading.className = "bf-now-comment-hint";
+    loading.textContent = "正在加载 GitHub 评论区...";
+    const slot = document.createElement("div");
+    slot.className = "giscus";
+    container.appendChild(loading);
+    container.appendChild(slot);
+
     const script = document.createElement("script");
     script.src = "https://giscus.app/client.js";
     script.async = true;
@@ -148,7 +161,10 @@ document.addEventListener("nav", () => {
     script.setAttribute("data-input-position", "top");
     script.setAttribute("data-theme", currentTheme());
     script.setAttribute("data-lang", lang);
-    container.appendChild(script);
+    script.addEventListener("load", () => {
+      setTimeout(() => loading.remove(), 600);
+    });
+    slot.appendChild(script);
   };
 
   const buttons = Array.from(feed.querySelectorAll(".bf-now-reply-btn"));
