@@ -1,7 +1,7 @@
 export const giscusConfig = Object.freeze({
   repo: "skyswordx/skyswordx.github.io",
-  repoId: "",
+  repoId: "R_kgDOR9I9UA",
   category: "Announcements",
-  categoryId: "",
+  categoryId: "DIC_kwDOR9I9UM4DOEqe",
   lang: "zh-CN",
 })
