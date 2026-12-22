@@ -1,0 +1,11 @@
+name = "circlemoon-write-gateway"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[vars]
+ALLOWED_GITHUB_USER = "skyswordx"
+GITHUB_REPO_OWNER = "skyswordx"
+GITHUB_REPO_NAME = "skyswordx.github.io"
+GITHUB_REPO_BRANCH = "main"
+BLOG_ORIGIN = "https://www.circlemoon.top"
+GATEWAY_ORIGIN = "https://api.circlemoon.top"

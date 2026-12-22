@@ -17,6 +17,7 @@ export const butterflyConfig: ButterflyThemeConfig = {
           { label: "分类", href: "/blog/", icon: "folder" },
         ],
       },
+      { label: "近况", href: "/now", icon: "compass" },
       { label: "友链", href: "/link", icon: "link" },
       { label: "致谢", href: "/thanks", icon: "heart" },
       {

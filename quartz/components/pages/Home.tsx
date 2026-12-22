@@ -16,6 +16,7 @@ import { Date } from "../Date"
 import { resolveRelative } from "../../util/path"
 import { concatenateResources } from "../../util/resources"
 import { ButterflyWriteView, butterflyWriteScript } from "../ButterflyWriteView"
+import { ButterflyNowView, butterflyNowScript } from "../ButterflyNowView"
 
 export default (() => {
   const Content = ContentConstructor()
@@ -28,6 +29,13 @@ export default (() => {
       return (
         <article class="popover-hint">
           <ButterflyWriteView />
+        </article>
+      )
+    }
+    if (props.fileData.slug === "now") {
+      return (
+        <article class="popover-hint">
+          <ButterflyNowView />
         </article>
       )
     }
@@ -100,6 +108,7 @@ export default (() => {
     Search.afterDOMLoaded,
     butterflyScript,
     butterflyWriteScript,
+    butterflyNowScript,
   )
   Home.beforeDOMLoaded = concatenateResources(
     Darkmode.beforeDOMLoaded,

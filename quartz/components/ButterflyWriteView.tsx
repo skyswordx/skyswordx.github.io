@@ -25,38 +25,49 @@ export function ButterflyWriteView() {
         </div>
       </div>
 
+      <div class="bf-write-mode-switch" role="tablist" aria-label="发布模式">
+        <button class="bf-write-mode-btn active" type="button" data-publish-mode="now">
+          追加一条近况（/now）
+        </button>
+        <button class="bf-write-mode-btn" type="button" data-publish-mode="essay">
+          发布独立随笔（content/blog）
+        </button>
+      </div>
+
       <div class="bf-write-notice" id="bf-write-notice" hidden />
 
       <form class="bf-write-form" id="bf-write-form">
-        <div class="bf-write-row">
-          <label class="bf-write-field bf-write-field-grow">
-            <span>标题（留空按日期自动生成）</span>
+        <div class="bf-write-essay-meta" id="bf-write-essay-meta" hidden>
+          <div class="bf-write-row">
+            <label class="bf-write-field bf-write-field-grow">
+              <span>标题（留空按日期自动生成）</span>
+              <input
+                id="bf-write-title"
+                type="text"
+                placeholder="例如 深夜一点的一点想法"
+                autocomplete="off"
+              />
+            </label>
+            <label class="bf-write-field">
+              <span>标签（逗号分隔）</span>
+              <input id="bf-write-tags" type="text" value="随笔" autocomplete="off" />
+            </label>
+          </div>
+
+          <label class="bf-write-field">
+            <span>自定义英文路径后缀（可选，留空自动用时间戳）</span>
             <input
-              id="bf-write-title"
+              id="bf-write-slug"
               type="text"
-              placeholder="例如 深夜一点的一点想法"
+              placeholder="例如 midnight-notes"
               autocomplete="off"
             />
           </label>
-          <label class="bf-write-field">
-            <span>标签（逗号分隔）</span>
-            <input id="bf-write-tags" type="text" value="随笔" autocomplete="off" />
-          </label>
         </div>
-
-        <label class="bf-write-field">
-          <span>自定义英文路径后缀（可选，留空自动用时间戳）</span>
-          <input
-            id="bf-write-slug"
-            type="text"
-            placeholder="例如 midnight-notes"
-            autocomplete="off"
-          />
-        </label>
 
         <div class="bf-write-editor-wrap">
           <div class="bf-write-editor-head">
-            <span>正文 Markdown</span>
+            <span id="bf-write-editor-label">近况内容（自动附加当前时间戳并置顶）</span>
             <div class="bf-write-tabs">
               <button class="bf-write-tab active" type="button" data-mode="edit">
                 编辑
@@ -68,8 +79,8 @@ export function ButterflyWriteView() {
           </div>
           <textarea
             id="bf-write-content"
-            rows={14}
-            placeholder="在这里写下想记录的文字，支持 Markdown 语法，按 Ctrl + Enter 可直接发布"
+            rows={12}
+            placeholder="写下此刻的想法、进度或一段随笔，按 Ctrl + Enter 可直接发布"
           />
           <div class="bf-write-preview" id="bf-write-preview" hidden />
         </div>
@@ -84,7 +95,7 @@ export function ButterflyWriteView() {
             type="submit"
             disabled
           >
-            发布随笔
+            发布近况
           </button>
         </div>
       </form>
@@ -100,7 +111,7 @@ document.addEventListener("nav", () => {
   const gateway = panel.getAttribute("data-gateway") || "https://api.circlemoon.top";
   const storageKeys = {
     session: "bf_write_session_v1",
-    draft: "bf_write_draft_v1",
+    draft: "bf_write_draft_v2",
   };
 
   const loginLink = panel.querySelector("#bf-write-login");
@@ -109,6 +120,8 @@ document.addEventListener("nav", () => {
   const dot = panel.querySelector("#bf-write-dot");
   const notice = panel.querySelector("#bf-write-notice");
   const form = panel.querySelector("#bf-write-form");
+  const essayMeta = panel.querySelector("#bf-write-essay-meta");
+  const editorLabel = panel.querySelector("#bf-write-editor-label");
   const titleInput = panel.querySelector("#bf-write-title");
   const tagsInput = panel.querySelector("#bf-write-tags");
   const slugInput = panel.querySelector("#bf-write-slug");
@@ -117,6 +130,9 @@ document.addEventListener("nav", () => {
   const submitBtn = panel.querySelector("#bf-write-submit");
   const draftTip = panel.querySelector("#bf-write-draft-tip");
   const tabBtns = Array.from(panel.querySelectorAll(".bf-write-tab"));
+  const modeBtns = Array.from(panel.querySelectorAll(".bf-write-mode-btn"));
+
+  let publishMode = "now";
 
   const showNotice = (type, html) => {
     notice.className = "bf-write-notice is-" + type;
@@ -127,6 +143,19 @@ document.addEventListener("nav", () => {
   const hideNotice = () => {
     notice.hidden = true;
     notice.innerHTML = "";
+  };
+
+  const applyPublishMode = (mode) => {
+    publishMode = mode === "essay" ? "essay" : "now";
+    modeBtns.forEach((btn) =>
+      btn.classList.toggle("active", btn.getAttribute("data-publish-mode") === publishMode),
+    );
+    essayMeta.hidden = publishMode === "now";
+    editorLabel.textContent =
+      publishMode === "now"
+        ? "近况内容（自动附加当前时间戳并置顶）"
+        : "正文 Markdown";
+    submitBtn.textContent = publishMode === "now" ? "发布近况" : "发布随笔";
   };
 
   const setSignedInState = (authenticated, loginName) => {
@@ -173,6 +202,10 @@ document.addEventListener("nav", () => {
     const params = new URLSearchParams(window.location.hash.slice(1));
     const session = params.get("session");
     const err = params.get("error");
+    const mode = params.get("mode");
+    if (mode === "essay" || mode === "now") {
+      applyPublishMode(mode);
+    }
     if (session) {
       localStorage.setItem(storageKeys.session, session);
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -185,6 +218,8 @@ document.addEventListener("nav", () => {
         token_exchange_failed: "GitHub 授权交换失败，请稍后重试。",
       };
       showNotice("error", errMap[err] || "登录失败（" + escapeHtml(err) + "）。");
+    } else if (mode) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   };
 
@@ -193,6 +228,7 @@ document.addEventListener("nav", () => {
       const raw = localStorage.getItem(storageKeys.draft);
       if (!raw) return;
       const draft = JSON.parse(raw);
+      if (draft.mode === "essay" || draft.mode === "now") applyPublishMode(draft.mode);
       if (draft.title) titleInput.value = draft.title;
       if (draft.tags) tagsInput.value = draft.tags;
       if (draft.slug) slugInput.value = draft.slug;
@@ -204,6 +240,7 @@ document.addEventListener("nav", () => {
 
   const saveDraft = () => {
     const payload = {
+      mode: publishMode,
       title: titleInput.value,
       tags: tagsInput.value,
       slug: slugInput.value,
@@ -237,8 +274,13 @@ document.addEventListener("nav", () => {
       }
     } catch {
       setSignedInState(false);
-      showNotice("error", "无法连接发布网关 " + escapeHtml(gateway) + "，请确认网关已部署且域名解析生效。");
+      showNotice("error", "无法连接发布网关 " + escapeHtml(gateway) + "，请确认 Cloudflare Worker 已部署且域名解析生效。");
     }
+  };
+
+  const onModeClick = (event) => {
+    applyPublishMode(event.currentTarget.getAttribute("data-publish-mode"));
+    saveDraft();
   };
 
   const onTabClick = (event) => {
@@ -269,7 +311,7 @@ document.addEventListener("nav", () => {
     }
     const content = contentInput.value.trim();
     if (!content) {
-      showNotice("error", "正文不能为空。");
+      showNotice("error", "内容不能为空。");
       return;
     }
 
@@ -289,12 +331,17 @@ document.addEventListener("nav", () => {
           "Content-Type": "application/json",
           Authorization: "Bearer " + token,
         },
-        body: JSON.stringify({
-          title: titleInput.value.trim(),
-          tags: tags.length > 0 ? tags : ["随笔"],
-          slug: slugInput.value.trim(),
-          content,
-        }),
+        body: JSON.stringify(
+          publishMode === "now"
+            ? { mode: "now", content }
+            : {
+                mode: "essay",
+                title: titleInput.value.trim(),
+                tags: tags.length > 0 ? tags : ["随笔"],
+                slug: slugInput.value.trim(),
+                content,
+              },
+        ),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
@@ -320,13 +367,14 @@ document.addEventListener("nav", () => {
         links.push('<a href="' + escapeHtml(data.commitUrl) + '" target="_blank" rel="noopener noreferrer">查看本次提交</a>');
       }
       if (data.articleUrl) {
-        links.push('<a href="' + escapeHtml(data.articleUrl) + '" target="_blank" rel="noopener noreferrer">约 30 秒后打开文章页</a>');
+        const label = publishMode === "now" ? "约 30 秒后打开近况页" : "约 30 秒后打开文章页";
+        links.push('<a href="' + escapeHtml(data.articleUrl) + '" target="_blank" rel="noopener noreferrer">' + label + "</a>");
       }
       showNotice("success", "发布成功，已写入 <code>" + escapeHtml(data.path) + "</code>。" + (links.length ? " " + links.join(" · ") : ""));
     } catch {
       showNotice("error", "网络请求失败，请检查与 " + escapeHtml(gateway) + " 的连通性。");
     } finally {
-      submitBtn.textContent = "发布随笔";
+      submitBtn.textContent = publishMode === "now" ? "发布近况" : "发布随笔";
       submitBtn.disabled = !localStorage.getItem(storageKeys.session);
     }
   };
@@ -338,10 +386,11 @@ document.addEventListener("nav", () => {
     }
   };
 
-  consumeAuthHash();
   restoreDraft();
+  consumeAuthHash();
   verifySession();
 
+  modeBtns.forEach((btn) => btn.addEventListener("click", onModeClick));
   tabBtns.forEach((btn) => btn.addEventListener("click", onTabClick));
   logoutBtn.addEventListener("click", onLogout);
   form.addEventListener("submit", onSubmit);
@@ -352,6 +401,7 @@ document.addEventListener("nav", () => {
   contentInput.addEventListener("keydown", onEditorKeydown);
 
   window.addCleanup(() => {
+    modeBtns.forEach((btn) => btn.removeEventListener("click", onModeClick));
     tabBtns.forEach((btn) => btn.removeEventListener("click", onTabClick));
     logoutBtn.removeEventListener("click", onLogout);
     form.removeEventListener("submit", onSubmit);
