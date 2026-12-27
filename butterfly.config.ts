@@ -102,6 +102,12 @@ export const butterflyConfig: ButterflyThemeConfig = {
           avatar: "/static/flink/triwalt.svg",
           descr: "电路、代码，和一些慢下来的念头。",
         },
+        {
+          name: "Aaron的博客",
+          link: "https://blog.aaron-test.top/",
+          avatar: "/static/flink/aaron.jpg",
+          descr: "记录 AI、后端开发与生活随笔",
+        },
       ],
     },
     {
