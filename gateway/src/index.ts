@@ -376,6 +376,127 @@ async function handlePublish(request: Request, env: WorkerEnv): Promise<Response
   )
 }
 
+interface UploadRequestBody {
+  filename?: string
+  contentBase64?: string
+  mimeType?: string
+}
+
+const uploadPolicy = Object.freeze({
+  maxBase64Length: 11_000_000,
+  imageExts: new Set(["png", "jpg", "jpeg", "webp", "gif", "svg", "avif"]),
+  fileExts: new Set(["pdf", "zip", "txt", "md", "csv", "json", "mp4", "mp3", "wav"]),
+})
+
+function resolveUploadExt(filename: string, mimeType: string): string {
+  const extMatch = /\.([a-zA-Z0-9]{1,8})$/.exec(filename.trim())
+  if (extMatch) {
+    const ext = extMatch[1].toLowerCase()
+    if (uploadPolicy.imageExts.has(ext) || uploadPolicy.fileExts.has(ext)) return ext
+  }
+  const mimeMap: Record<string, string> = {
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/webp": "webp",
+    "image/gif": "gif",
+    "image/svg+xml": "svg",
+    "image/avif": "avif",
+    "application/pdf": "pdf",
+    "text/plain": "txt",
+    "text/markdown": "md",
+  }
+  return mimeMap[mimeType.toLowerCase()] ?? ""
+}
+
+function randomHex(byteCount: number): string {
+  const bytes = new Uint8Array(byteCount)
+  crypto.getRandomValues(bytes)
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")
+}
+
+async function handleUpload(request: Request, env: WorkerEnv): Promise<Response> {
+  const config = readConfig(env)
+  const cors = buildCorsHeaders(request, config.blogOrigin)
+  const token = extractBearerToken(request)
+  if (!token || !config.sessionSecret) {
+    return jsonResponse({ ok: false, error: "unauthorized" }, 401, cors)
+  }
+
+  const session = await unsealSession(token, config.sessionSecret)
+  if (!session || session.login.toLowerCase() !== config.allowedUser.toLowerCase()) {
+    return jsonResponse({ ok: false, error: "unauthorized" }, 401, cors)
+  }
+
+  let body: UploadRequestBody
+  try {
+    body = (await request.json()) as UploadRequestBody
+  } catch {
+    return jsonResponse({ ok: false, error: "invalid_json" }, 400, cors)
+  }
+
+  const rawFilename = (body.filename ?? "attachment").trim() || "attachment"
+  const rawBase64 = (body.contentBase64 ?? "")
+    .replace(/^data:[^;]+;base64,/, "")
+    .replace(/\s+/g, "")
+  if (!rawBase64) {
+    return jsonResponse({ ok: false, error: "empty_file" }, 400, cors)
+  }
+  if (rawBase64.length > uploadPolicy.maxBase64Length) {
+    return jsonResponse({ ok: false, error: "file_too_large" }, 413, cors)
+  }
+
+  const ext = resolveUploadExt(rawFilename, body.mimeType ?? "")
+  if (!ext) {
+    return jsonResponse({ ok: false, error: "unsupported_file_type" }, 400, cors)
+  }
+
+  const isImage = uploadPolicy.imageExts.has(ext)
+  const { compactStamp } = getBeijingTimeParts(new Date())
+  const storedName = `${compactStamp}-${randomHex(3)}.${ext}`
+  const repoPath = isImage ? `content/img/web/${storedName}` : `quartz/static/uploads/${storedName}`
+  const publicUrl = isImage ? `/img/web/${storedName}` : `/static/uploads/${storedName}`
+
+  const apiUrl = `https://api.github.com/repos/${config.repoOwner}/${config.repoName}/contents/${repoPath}`
+  const ghRes = await fetch(apiUrl, {
+    method: "PUT",
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${session.ghToken}`,
+      "Content-Type": "application/json",
+      "User-Agent": "circlemoon-write-gateway",
+    },
+    body: JSON.stringify({
+      message: `assets(web): upload ${storedName}`,
+      content: rawBase64,
+      branch: config.repoBranch,
+    }),
+  })
+
+  const ghData = (await ghRes.json()) as GitHubCommitResponse
+  if (!ghRes.ok) {
+    const status = ghRes.status === 401 ? 401 : 502
+    return jsonResponse(
+      { ok: false, error: ghData.message ?? "github_upload_failed" },
+      status,
+      cors,
+    )
+  }
+
+  const safeLabel = rawFilename.replace(/[\[\]()\r\n]/g, "")
+  return jsonResponse(
+    {
+      ok: true,
+      isImage,
+      filename: rawFilename,
+      path: ghData.content?.path ?? repoPath,
+      url: publicUrl,
+      markdown: isImage ? `![${safeLabel}](${publicUrl})` : `[${safeLabel}](${publicUrl})`,
+    },
+    200,
+    cors,
+  )
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const config = readConfig(env)
@@ -399,6 +520,9 @@ export default {
     }
     if (request.method === "POST" && url.pathname === "/api/publish") {
       return handlePublish(request, env)
+    }
+    if (request.method === "POST" && url.pathname === "/api/upload") {
+      return handleUpload(request, env)
     }
     if (request.method === "GET" && url.pathname === "/health") {
       return jsonResponse({ ok: true }, 200, buildCorsHeaders(request, config.blogOrigin))

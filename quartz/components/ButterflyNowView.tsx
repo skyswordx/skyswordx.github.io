@@ -27,6 +27,105 @@ function formatEntryDate(rawDate: string): string {
   return time ? `${base} ${time}` : base
 }
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+}
+
+function sanitizeHref(raw: string): string {
+  const trimmed = raw.trim()
+  if (
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("mailto:")
+  ) {
+    return escapeHtml(trimmed)
+  }
+  return "#"
+}
+
+function renderInlineMarkdown(text: string): string {
+  const codeSlots: string[] = []
+  let out = escapeHtml(text).replace(/`([^`\n]+)`/g, (_, code: string) => {
+    const idx = codeSlots.length
+    codeSlots.push(`<code>${code}</code>`)
+    return `\u0000CODE${idx}\u0000`
+  })
+
+  out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt: string, src: string) => {
+    const safeSrc = sanitizeHref(src)
+    return `<img src="${safeSrc}" alt="${alt}" loading="lazy" />`
+  })
+  out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label: string, href: string) => {
+    const safeHref = sanitizeHref(href)
+    const external = safeHref.startsWith("http://") || safeHref.startsWith("https://")
+    const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : ""
+    return `<a href="${safeHref}"${attrs}>${label}</a>`
+  })
+  out = out.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+  out = out.replace(/~~([^~\n]+)~~/g, "<del>$1</del>")
+  out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+
+  return out.replace(/\u0000CODE(\d+)\u0000/g, (_, idx: string) => codeSlots[Number(idx)] ?? "")
+}
+
+function renderNowMarkdown(raw: string): string {
+  const normalized = raw.replace(/\r\n/g, "\n").trim()
+  if (!normalized) return ""
+
+  const fenceSlots: string[] = []
+  const withPlaceholders = normalized.replace(
+    /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g,
+    (_, lang: string, code: string) => {
+      const idx = fenceSlots.length
+      const cls = lang ? ` class="language-${escapeHtml(lang)}"` : ""
+      fenceSlots.push(`<pre><code${cls}>${escapeHtml(code.replace(/\n$/, ""))}</code></pre>`)
+      return `\n\n\u0000FENCE${idx}\u0000\n\n`
+    },
+  )
+
+  const blocks = withPlaceholders
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+  const htmlBlocks = blocks.map((block) => {
+    const fenceMatch = /^\u0000FENCE(\d+)\u0000$/.exec(block)
+    if (fenceMatch) return fenceSlots[Number(fenceMatch[1])] ?? ""
+
+    const lines = block.split("\n")
+    if (lines.every((line) => /^[-*]\s+/.test(line.trim()))) {
+      const items = lines
+        .map((line) => `<li>${renderInlineMarkdown(line.trim().replace(/^[-*]\s+/, ""))}</li>`)
+        .join("")
+      return `<ul>${items}</ul>`
+    }
+    if (lines.every((line) => /^\d+\.\s+/.test(line.trim()))) {
+      const items = lines
+        .map((line) => `<li>${renderInlineMarkdown(line.trim().replace(/^\d+\.\s+/, ""))}</li>`)
+        .join("")
+      return `<ol>${items}</ol>`
+    }
+    if (lines.every((line) => /^>\s?/.test(line.trim()))) {
+      const inner = lines
+        .map((line) => renderInlineMarkdown(line.trim().replace(/^>\s?/, "")))
+        .join("<br />")
+      return `<blockquote><p>${inner}</p></blockquote>`
+    }
+    if (lines.length === 1) {
+      if (block.startsWith("### ")) return `<h3>${renderInlineMarkdown(block.slice(4))}</h3>`
+      if (block.startsWith("## ")) return `<h2>${renderInlineMarkdown(block.slice(3))}</h2>`
+      if (block.startsWith("# ")) return `<h1>${renderInlineMarkdown(block.slice(2))}</h1>`
+    }
+    return `<p>${lines.map((line) => renderInlineMarkdown(line)).join("<br />")}</p>`
+  })
+
+  return htmlBlocks.join("")
+}
+
 export function ButterflyNowView() {
   const entries = loadNowEntries()
 
@@ -39,45 +138,23 @@ export function ButterflyNowView() {
       data-giscus-category-id={giscusConfig.categoryId}
       data-giscus-lang={giscusConfig.lang}
     >
-      <div class="bf-now-toolbar">
-        <span class="bf-now-subtitle">按时间倒序记录近期的进展、阅读与随想</span>
-        <a class="bf-now-write-link" href="/write#mode=now">
-          写一条近况
-        </a>
-      </div>
-
       {entries.length === 0 ? (
         <p class="bf-now-empty">还没有记录近况。</p>
       ) : (
         <div class="bf-now-list">
           {entries.map((entry) => {
-            const paragraphs = entry.content
-              .replace(/\r\n/g, "\n")
-              .split(/\n{2,}/)
-              .map((block) => block.trim())
-              .filter(Boolean)
             const term = `now/${entry.id}`
-
             return (
               <article class="bf-now-item" id={`now-${entry.id}`}>
                 <div class="bf-now-meta">
-                  <time dateTime={entry.date}>{formatEntryDate(entry.date)}</time>
-                  <a class="bf-now-anchor" href={`#now-${entry.id}`} aria-label="本条近况锚点">
-                    #{entry.id}
+                  <a class="bf-now-date-link" href={`#now-${entry.id}`}>
+                    <time dateTime={entry.date}>{formatEntryDate(entry.date)}</time>
                   </a>
                 </div>
-                <div class="bf-now-body">
-                  {paragraphs.map((paragraph) => (
-                    <p>
-                      {paragraph.split("\n").map((line, index) => (
-                        <>
-                          {index > 0 && <br />}
-                          {line}
-                        </>
-                      ))}
-                    </p>
-                  ))}
-                </div>
+                <div
+                  class="bf-now-body"
+                  dangerouslySetInnerHTML={{ __html: renderNowMarkdown(entry.content) }}
+                />
                 <div class="bf-now-actions">
                   <button
                     class="bf-now-reply-btn"
@@ -85,7 +162,7 @@ export function ButterflyNowView() {
                     data-term={term}
                     aria-expanded="false"
                   >
-                    回复这条近况
+                    回复
                   </button>
                 </div>
                 <div class="bf-now-comments" data-term={term} hidden />
@@ -128,7 +205,7 @@ document.addEventListener("nav", () => {
 
     if (!repo || !repoId || !categoryId) {
       container.innerHTML =
-        '<div class="bf-now-comment-hint">尚未配置 Giscus 评论参数（需先在 GitHub 仓库开启 Discussions，并在 <code>quartz/giscusConfig.ts</code> 中填入 <code>repoId</code> 与 <code>categoryId</code>）。</div>';
+        '<div class="bf-now-comment-hint">尚未配置评论参数。</div>';
       return;
     }
 
@@ -139,7 +216,7 @@ document.addEventListener("nav", () => {
 
     const loading = document.createElement("div");
     loading.className = "bf-now-comment-hint";
-    loading.textContent = "正在加载 GitHub 评论区...";
+    loading.textContent = "正在加载评论...";
     const slot = document.createElement("div");
     slot.className = "giscus";
     container.appendChild(loading);
@@ -179,7 +256,7 @@ document.addEventListener("nav", () => {
     const willOpen = container.hidden;
     container.hidden = !willOpen;
     button.setAttribute("aria-expanded", willOpen ? "true" : "false");
-    button.textContent = willOpen ? "收起回复" : "回复这条近况";
+    button.textContent = willOpen ? "收起" : "回复";
     if (willOpen) {
       mountGiscus(container, term);
     }
