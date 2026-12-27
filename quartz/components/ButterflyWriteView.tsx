@@ -1,8 +1,8 @@
 import { ButterflyIcon } from "quartz-theme-butterfly"
 import { butterflyConfig } from "../../butterfly.config"
+import { moodAvatars } from "../moodAvatars"
 
 const gatewayOrigin = "https://api.circlemoon.top"
-const moodOptions = ["🚀", "💡", "☕", "🎧", "🌙", "🔥", "🤖", "📖", "😵‍💫", "🎉"]
 
 export function ButterflyWriteView() {
   return (
@@ -46,15 +46,15 @@ export function ButterflyWriteView() {
             >
               <img src={butterflyConfig.profile.avatar} alt="默认头像" width="20" height="20" />
             </button>
-            {moodOptions.map((emoji) => (
+            {moodAvatars.map((item) => (
               <button
                 class="bf-mood-btn"
                 type="button"
-                data-mood={emoji}
-                title={emoji}
+                data-mood={item.id}
+                title={item.label}
                 aria-pressed="false"
               >
-                {emoji}
+                <img src={item.src} alt={item.label} width="24" height="24" loading="lazy" />
               </button>
             ))}
           </div>

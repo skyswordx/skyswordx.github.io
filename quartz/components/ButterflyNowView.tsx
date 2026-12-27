@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { butterflyConfig } from "../../butterfly.config"
 import { giscusConfig } from "../giscusConfig"
+import { resolveMoodAvatarSrc } from "../moodAvatars"
 
 export interface NowTimelineEntry {
   id: string
@@ -158,24 +159,19 @@ export function ButterflyNowView() {
         <div class="bf-now-list">
           {entries.map((entry) => {
             const term = `now/${entry.id}`
-            const mood = entry.mood?.trim()
+            const moodAvatar = resolveMoodAvatarSrc(entry.mood)
+            const entryAvatarSrc = moodAvatar ?? avatarSrc
             return (
               <article class="bf-now-item" id={`now-${entry.id}`}>
                 <div class="bf-now-rail">
-                  {mood ? (
-                    <span class="bf-now-mood-avatar" aria-label={`心情 ${mood}`}>
-                      {mood}
-                    </span>
-                  ) : (
-                    <img
-                      class="bf-now-avatar"
-                      src={avatarSrc}
-                      alt={authorName}
-                      width="40"
-                      height="40"
-                      loading="lazy"
-                    />
-                  )}
+                  <img
+                    class="bf-now-avatar"
+                    src={entryAvatarSrc}
+                    alt={authorName}
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                  />
                 </div>
 
                 <div class="bf-now-bubble">

@@ -256,7 +256,7 @@ async function publishNowEntry(
   }
 
   const { nowId, dateTimeStr } = getBeijingTimeParts(new Date())
-  const cleanedMood = mood.trim().slice(0, 8)
+  const cleanedMood = mood.trim().slice(0, 32)
   const nextEntries: NowEntry[] = [
     {
       id: nowId,

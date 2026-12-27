@@ -1029,35 +1029,34 @@ body[data-slug="now"] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     padding: 0;
-    border: 1px solid transparent;
-    border-radius: 6px;
+    border: 1.5px solid transparent;
+    border-radius: 50%;
     background: transparent;
-    font-size: 15px;
-    line-height: 1;
     cursor: pointer;
     transition:
-      background-color 0.12s ease,
+      transform 0.12s ease,
       border-color 0.12s ease;
 
     img {
-      width: 20px;
-      height: 20px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       object-fit: cover;
       margin: 0;
+      display: block;
     }
 
     &:hover {
-      background: #f6f8fa;
-      border-color: #d1d9e0;
+      transform: translateY(-1px);
+      border-color: #b8c2cc;
     }
 
     &.active {
-      background: var(--highlight);
       border-color: var(--secondary);
+      box-shadow: 0 0 0 2px rgba(105, 86, 160, 0.16);
     }
   }
 
