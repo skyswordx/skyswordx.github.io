@@ -14,6 +14,7 @@ export const moodAvatars: readonly MoodAvatarOption[] = Object.freeze([
   { id: "naiwa-horse", label: "摇马奶蛙", src: "/static/mood/naiwa-horse.png" },
   { id: "naiwa-staff", label: "大圣奶蛙", src: "/static/mood/naiwa-staff.png" },
   { id: "naiwa-work", label: "打工奶蛙", src: "/static/mood/naiwa-work.png" },
+  { id: "naiwa-read", label: "读书奶蛙", src: "/static/mood/naiwa-read.png" },
 ])
 
 export function resolveMoodAvatarSrc(mood: string | undefined): string | null {
