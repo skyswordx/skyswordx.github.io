@@ -17,12 +17,14 @@ interface PublishRequestBody {
   content?: string
   tags?: string[]
   slug?: string
+  mood?: string
 }
 
 interface NowEntry {
   id: string
   date: string
   content: string
+  mood?: string
 }
 
 interface GitHubContentGetResponse {
@@ -221,6 +223,7 @@ async function handleMe(request: Request, env: WorkerEnv): Promise<Response> {
 
 async function publishNowEntry(
   content: string,
+  mood: string,
   ghToken: string,
   config: ReturnType<typeof readConfig>,
   cors: HeadersInit,
@@ -253,11 +256,13 @@ async function publishNowEntry(
   }
 
   const { nowId, dateTimeStr } = getBeijingTimeParts(new Date())
+  const cleanedMood = mood.trim().slice(0, 8)
   const nextEntries: NowEntry[] = [
     {
       id: nowId,
       date: dateTimeStr,
       content: content.replace(/\r\n/g, "\n").trim(),
+      ...(cleanedMood ? { mood: cleanedMood } : {}),
     },
     ...existingEntries,
   ]
@@ -326,7 +331,7 @@ async function handlePublish(request: Request, env: WorkerEnv): Promise<Response
   }
 
   if (body.mode === "now") {
-    return publishNowEntry(content, session.ghToken, config, cors)
+    return publishNowEntry(content, body.mood ?? "", session.ghToken, config, cors)
   }
 
   const { dateStr, compactStamp, displayTitle } = getBeijingTimeParts(new Date())

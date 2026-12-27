@@ -1,11 +1,13 @@
 import fs from "node:fs"
 import path from "node:path"
+import { butterflyConfig } from "../../butterfly.config"
 import { giscusConfig } from "../giscusConfig"
 
 export interface NowTimelineEntry {
   id: string
   date: string
   content: string
+  mood?: string
 }
 
 function loadNowEntries(): NowTimelineEntry[] {
@@ -128,6 +130,8 @@ function renderNowMarkdown(raw: string): string {
 
 export function ButterflyNowView() {
   const entries = loadNowEntries()
+  const authorName = butterflyConfig.profile.name
+  const avatarSrc = butterflyConfig.profile.avatar
 
   return (
     <section
@@ -138,34 +142,74 @@ export function ButterflyNowView() {
       data-giscus-category-id={giscusConfig.categoryId}
       data-giscus-lang={giscusConfig.lang}
     >
+      <div class="bf-now-header-bar">
+        <span class="bf-now-count">{entries.length} 条记录</span>
+        <a class="bf-now-new-btn" href="/write#mode=now">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Zm.176 4.823L9.75 4.81l-6.286 6.287a.253.253 0 0 0-.064.108l-.558 1.953 1.953-.558a.253.253 0 0 0 .108-.064Zm1.238-3.763a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354Z" />
+          </svg>
+          <span>写近况</span>
+        </a>
+      </div>
+
       {entries.length === 0 ? (
         <p class="bf-now-empty">还没有记录近况。</p>
       ) : (
         <div class="bf-now-list">
           {entries.map((entry) => {
             const term = `now/${entry.id}`
+            const mood = entry.mood?.trim()
             return (
               <article class="bf-now-item" id={`now-${entry.id}`}>
-                <div class="bf-now-meta">
-                  <a class="bf-now-date-link" href={`#now-${entry.id}`}>
-                    <time dateTime={entry.date}>{formatEntryDate(entry.date)}</time>
-                  </a>
+                <div class="bf-now-rail">
+                  {mood ? (
+                    <span class="bf-now-mood-avatar" aria-label={`心情 ${mood}`}>
+                      {mood}
+                    </span>
+                  ) : (
+                    <img
+                      class="bf-now-avatar"
+                      src={avatarSrc}
+                      alt={authorName}
+                      width="40"
+                      height="40"
+                      loading="lazy"
+                    />
+                  )}
                 </div>
-                <div
-                  class="bf-now-body"
-                  dangerouslySetInnerHTML={{ __html: renderNowMarkdown(entry.content) }}
-                />
-                <div class="bf-now-actions">
-                  <button
-                    class="bf-now-reply-btn"
-                    type="button"
-                    data-term={term}
-                    aria-expanded="false"
-                  >
-                    回复
-                  </button>
+
+                <div class="bf-now-bubble">
+                  <div class="bf-now-head">
+                    <div class="bf-now-head-left">
+                      <strong class="bf-now-author">{authorName}</strong>
+                      <span class="bf-now-verb">记录于</span>
+                      <a class="bf-now-date-link" href={`#now-${entry.id}`}>
+                        <time dateTime={entry.date}>{formatEntryDate(entry.date)}</time>
+                      </a>
+                    </div>
+                  </div>
+
+                  <div
+                    class="bf-now-body"
+                    dangerouslySetInnerHTML={{ __html: renderNowMarkdown(entry.content) }}
+                  />
+
+                  <div class="bf-now-bubble-footer">
+                    <button
+                      class="bf-now-reply-btn"
+                      type="button"
+                      data-term={term}
+                      aria-expanded="false"
+                    >
+                      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M1 2.75C1 1.784 1.784 1 2.75 1h10.5c.966 0 1.75.784 1.75 1.75v7.5A1.75 1.75 0 0 1 13.25 12H9.06l-2.573 2.573A1.458 1.458 0 0 1 4 13.543V12H2.75A1.75 1.75 0 0 1 1 10.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h4.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z" />
+                      </svg>
+                      <span class="bf-now-reply-label">回复</span>
+                    </button>
+                  </div>
+
+                  <div class="bf-now-comments" data-term={term} hidden />
                 </div>
-                <div class="bf-now-comments" data-term={term} hidden />
               </article>
             )
           })}
@@ -256,7 +300,9 @@ document.addEventListener("nav", () => {
     const willOpen = container.hidden;
     container.hidden = !willOpen;
     button.setAttribute("aria-expanded", willOpen ? "true" : "false");
-    button.textContent = willOpen ? "收起" : "回复";
+    button.classList.toggle("is-open", willOpen);
+    const label = button.querySelector(".bf-now-reply-label");
+    if (label) label.textContent = willOpen ? "收起" : "回复";
     if (willOpen) {
       mountGiscus(container, term);
     }

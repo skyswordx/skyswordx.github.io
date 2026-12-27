@@ -1,6 +1,8 @@
 import { ButterflyIcon } from "quartz-theme-butterfly"
+import { butterflyConfig } from "../../butterfly.config"
 
 const gatewayOrigin = "https://api.circlemoon.top"
+const moodOptions = ["🚀", "💡", "☕", "🎧", "🌙", "🔥", "🤖", "📖", "😵‍💫", "🎉"]
 
 export function ButterflyWriteView() {
   return (
@@ -32,6 +34,32 @@ export function ButterflyWriteView() {
       <div class="bf-write-notice" id="bf-write-notice" hidden />
 
       <form class="bf-write-form" id="bf-write-form">
+        <div class="bf-write-mood-bar" id="bf-write-mood-bar">
+          <span class="bf-write-mood-label">心情头像</span>
+          <div class="bf-write-mood-list" role="radiogroup" aria-label="选择心情头像">
+            <button
+              class="bf-mood-btn active"
+              type="button"
+              data-mood=""
+              title="使用默认头像"
+              aria-pressed="true"
+            >
+              <img src={butterflyConfig.profile.avatar} alt="默认头像" width="20" height="20" />
+            </button>
+            {moodOptions.map((emoji) => (
+              <button
+                class="bf-mood-btn"
+                type="button"
+                data-mood={emoji}
+                title={emoji}
+                aria-pressed="false"
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div class="bf-write-essay-meta" id="bf-write-essay-meta" hidden>
           <div class="bf-write-row">
             <label class="bf-write-field">
@@ -176,6 +204,7 @@ document.addEventListener("nav", () => {
   const dotSep = panel.querySelector("#bf-write-dot-sep");
   const notice = panel.querySelector("#bf-write-notice");
   const form = panel.querySelector("#bf-write-form");
+  const moodBar = panel.querySelector("#bf-write-mood-bar");
   const essayMeta = panel.querySelector("#bf-write-essay-meta");
   const titleInput = panel.querySelector("#bf-write-title");
   const tagsInput = panel.querySelector("#bf-write-tags");
@@ -191,8 +220,10 @@ document.addEventListener("nav", () => {
   const tabBtns = Array.from(panel.querySelectorAll(".bf-write-tab"));
   const modeBtns = Array.from(panel.querySelectorAll(".bf-write-mode-btn"));
   const toolBtns = Array.from(panel.querySelectorAll(".bf-tool-btn"));
+  const moodBtns = Array.from(panel.querySelectorAll(".bf-mood-btn"));
 
   let publishMode = "now";
+  let selectedMood = "";
   const localPreviewUrls = new Map();
 
   const showNotice = (type, html) => {
@@ -212,6 +243,16 @@ document.addEventListener("nav", () => {
       btn.classList.toggle("active", btn.getAttribute("data-publish-mode") === publishMode),
     );
     essayMeta.hidden = publishMode === "now";
+    moodBar.hidden = publishMode !== "now";
+  };
+
+  const applyMood = (mood) => {
+    selectedMood = mood || "";
+    moodBtns.forEach((btn) => {
+      const active = (btn.getAttribute("data-mood") || "") === selectedMood;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
   };
 
   const setSignedInState = (authenticated, loginName) => {
@@ -485,6 +526,7 @@ document.addEventListener("nav", () => {
       if (!raw) return;
       const draft = JSON.parse(raw);
       if (draft.mode === "essay" || draft.mode === "now") applyPublishMode(draft.mode);
+      if (typeof draft.mood === "string") applyMood(draft.mood);
       if (draft.title) titleInput.value = draft.title;
       if (draft.tags) tagsInput.value = draft.tags;
       if (draft.slug) slugInput.value = draft.slug;
@@ -499,6 +541,7 @@ document.addEventListener("nav", () => {
       storageKeys.draft,
       JSON.stringify({
         mode: publishMode,
+        mood: selectedMood,
         title: titleInput.value,
         tags: tagsInput.value,
         slug: slugInput.value,
@@ -537,6 +580,11 @@ document.addEventListener("nav", () => {
 
   const onModeClick = (event) => {
     applyPublishMode(event.currentTarget.getAttribute("data-publish-mode"));
+    saveDraft();
+  };
+
+  const onMoodClick = (event) => {
+    applyMood(event.currentTarget.getAttribute("data-mood") || "");
     saveDraft();
   };
 
@@ -591,7 +639,7 @@ document.addEventListener("nav", () => {
         },
         body: JSON.stringify(
           publishMode === "now"
-            ? { mode: "now", content }
+            ? { mode: "now", content, mood: selectedMood }
             : {
                 mode: "essay",
                 title: titleInput.value.trim(),
@@ -618,6 +666,7 @@ document.addEventListener("nav", () => {
       slugInput.value = "";
       contentInput.value = "";
       tagsInput.value = "随笔";
+      applyMood("");
       draftTip.textContent = "支持 Markdown，Ctrl + Enter 发布";
 
       const links = [];
@@ -668,6 +717,7 @@ document.addEventListener("nav", () => {
   verifySession();
 
   modeBtns.forEach((btn) => btn.addEventListener("click", onModeClick));
+  moodBtns.forEach((btn) => btn.addEventListener("click", onMoodClick));
   tabBtns.forEach((btn) => btn.addEventListener("click", onTabClick));
   toolBtns.forEach((btn) => btn.addEventListener("click", onToolClick));
   logoutBtn.addEventListener("click", onLogout);
@@ -685,6 +735,7 @@ document.addEventListener("nav", () => {
 
   window.addCleanup(() => {
     modeBtns.forEach((btn) => btn.removeEventListener("click", onModeClick));
+    moodBtns.forEach((btn) => btn.removeEventListener("click", onMoodClick));
     tabBtns.forEach((btn) => btn.removeEventListener("click", onTabClick));
     toolBtns.forEach((btn) => btn.removeEventListener("click", onToolClick));
     logoutBtn.removeEventListener("click", onLogout);
