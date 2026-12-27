@@ -14,4 +14,4 @@ description: circLΣMoon 的友情链接与常用网站推荐
 - **名称**：`circLΣMoon`
 - **链接**：`https://www.circlemoon.top`
 - **头像**：`https://www.circlemoon.top/img/avatar/avatarX.jpg`
-- **简介**：`想成为机器人全栈工程师拿大结果`
+- **简介**：`想成为一个全面的人`
