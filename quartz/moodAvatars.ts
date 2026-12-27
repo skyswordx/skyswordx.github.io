@@ -8,6 +8,7 @@ export const moodAvatars: readonly MoodAvatarOption[] = Object.freeze([
   { id: "naiwa-fish", label: "抱鱼奶蛙", src: "/static/mood/naiwa-fish.png" },
   { id: "naiwa-pan", label: "炒锅奶蛙", src: "/static/mood/naiwa-pan.png" },
   { id: "naiwa-gift", label: "送礼奶蛙", src: "/static/mood/naiwa-gift.png" },
+  { id: "naiwa-sit", label: "发呆奶蛙", src: "/static/mood/naiwa-sit.png" },
   { id: "cat-happy", label: "开心猫", src: "/static/mood/cat-happy.svg" },
   { id: "cat-chill", label: "悠闲猫", src: "/static/mood/cat-chill.svg" },
   { id: "cat-focus", label: "专注猫", src: "/static/mood/cat-focus.svg" },
