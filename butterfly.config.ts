@@ -79,7 +79,7 @@ export const butterflyConfig: ButterflyThemeConfig = {
       link_list: [
         {
           name: "LIke's blog",
-          link: "https://humble-learner006.github.io/",
+          link: "https://cai-like.com/",
           avatar: "/static/flink/friend_404.gif",
           descr: "非常好哥们的博客",
         },
@@ -113,6 +113,12 @@ export const butterflyConfig: ButterflyThemeConfig = {
           link: "https://kirigaya.cn/home",
           avatar: "/static/flink/kirigaya.png",
           descr: "语言的边界并非思想的边界",
+        },
+        {
+          name: "cubk",
+          link: "https://cubk.cn/",
+          avatar: "/static/flink/cubk.png",
+          descr: "cubk 的个人网站，谈编程、测评、逆向。",
         },
       ],
     },
