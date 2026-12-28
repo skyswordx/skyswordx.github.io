@@ -108,6 +108,12 @@ export const butterflyConfig: ButterflyThemeConfig = {
           avatar: "/static/flink/aaron.jpg",
           descr: "记录 AI、后端开发与生活随笔",
         },
+        {
+          name: "锦恢",
+          link: "https://kirigaya.cn/home",
+          avatar: "/static/flink/kirigaya.png",
+          descr: "语言的边界并非思想的边界",
+        },
       ],
     },
     {
